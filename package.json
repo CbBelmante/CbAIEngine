@@ -40,7 +40,8 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "test": "vitest",
+    "test": "vitest run",
+    "testWatch": "vitest",
     "test:run": "vitest run",
     "lint": "eslint src/",
     "prepublishOnly": "npm run build"

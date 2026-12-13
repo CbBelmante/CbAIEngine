@@ -132,7 +132,7 @@ src/
 │
 ├── index.ts              # 🔧 Barrel export principal
 │
-tests/                    # 🧪 9 arquivos de teste (41 testes)
+tests/                    # 🧪 13 arquivos de teste (211 casos)
 docs/                     # 📚 Guias (CODE_STYLE_GUIDE, JSDOC_GUIDE)
 ```
 
