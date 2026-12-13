@@ -125,6 +125,13 @@ export * from './jsonSchema';
 export * from './hooks';
 export * from './middleware';
 export * from './structuredOutput';
+/* ⛔ O `tools` ENTRA PORQUE `toolRunner` SOZINHO NÃO BASTA: ele executa, mas
+   `defineTool`, `createToolRegistry`, `filterToolsByScope` e
+   `resolveToolRefusal` são o que o CONSUMIDOR usa para montar e filtrar a lista
+   antes de executar. Sem esta linha o pacote entrega só os tipos de ferramenta,
+   e cada aplicação reimplementa o registro e o recorte por fora — com o nome
+   duplicado deixando de ser pego e a recusa custando uma volta do modelo. */
+export * from './tools';
 export * from './toolRunner';
 export * from './loop';
 export * from '../providers/registry';

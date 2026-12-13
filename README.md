@@ -75,7 +75,8 @@ src/
 │   ├── types.ts          # Tipos neutros: NMessage, NResponse, NToolCall, IProviderAdapter
 │   ├── loop.ts           # Loop de tool-calling genérico (runAgentLoop)
 │   ├── toolRunner.ts     # Execução de tools (nunca lança — erro vira tool result)
-│   ├── tools.ts          # Registry de tools (defineTool, createToolRegistry)
+│   ├── tools.ts          # Montar e filtrar a lista: defineTool, createToolRegistry,
+│   │                     #   filterToolsByScope, filterToolsByCategory, resolveToolRefusal
 │   ├── hooks.ts          # Hooks read-only, fail-soft (emitHook)
 │   ├── structuredOutput.ts # Saída tipada com retry automático
 │   ├── jsonSchema.ts     # Validador JSON Schema mínimo (sem dependência)
@@ -196,6 +197,22 @@ Dois adapters built-in, de igual estatuto:
 - **OpenAI-compatible** — `/chat/completions` + Bearer (Groq, Together, DeepSeek, Ollama, qualquer endpoint compatível)
 
 Cadastrar um novo provider é uma linha no banco, não código.
+
+### Montar a lista de tools
+
+O `toolRunner` executa; quem decide **quais** tools o modelo recebe usa estas:
+
+| Função | Para quê |
+|---|---|
+| `defineTool(tool)` | identidade tipada — move o erro de campo para o arquivo da tool, em vez da linha do consumo |
+| `createToolRegistry(tools)` | lista com guarda de nome repetido, que lança na MONTAGEM e não na chamada |
+| `filterToolsByScope({ tools, scope })` | o recorte; tool sem `scope` vale em todos, porque ausência é "irrestrita", nunca "nenhum" |
+| `filterToolsByCategory({ tools, category })` | quem só pode ler recebe as `read` sem listar nomes na mão |
+| `resolveToolRefusal({ tool, context })` | a frase de `onNotAllowed` **antes** de gastar uma volta do modelo; `undefined` é permitida |
+
+⚠️ Duas tools com o mesmo nome é defeito silencioso sem o registry: o modelo
+recebe o nome uma vez, chama, e atende a última registrada — que pode ser a
+errada.
 
 ### Middleware Pipeline
 
