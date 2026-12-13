@@ -9,7 +9,9 @@
  */
 
 import type {
+  ICatalogRequest,
   IChatRequest,
+  IModelInfo,
   IEmbedRequest,
   IEmbedResponse,
   IProviderAdapter,
@@ -21,6 +23,7 @@ import type {
   NUsage,
 } from '../core/types';
 import { ConfigError } from './registry';
+import { catalogUrl, fetchCatalog, toModelInfo } from './catalog';
 import { ProviderHttpError, ProviderParseError } from './errors';
 
 // ============== CONSTANTS ==============
@@ -28,6 +31,15 @@ import { ProviderHttpError, ProviderParseError } from './errors';
 const PROVIDER_LABEL = 'openai-compatible';
 const CHAT_COMPLETIONS_PATH = '/chat/completions';
 const EMBEDDINGS_PATH = '/embeddings';
+
+/**
+ * O catálogo deste protocolo.
+ *
+ * ⚠️ NEM TODO ENDEREÇO O PUBLICA — há gateway que responde 404 aqui. A falha
+ * vira `unreachable`, e quem chama cai para o chat mínimo: é por isso que o
+ * veredito diz por qual dos dois passou.
+ */
+const MODELS_PATH = '/models';
 
 /**
  * O que este adapter sabe mapear de `IChatRequest.params`. Chave fora da lista é
@@ -45,6 +57,11 @@ export const PASSTHROUGH_PARAMS = [
 ] as const satisfies readonly string[];
 
 // ============== WIRE TYPES ==============
+
+/** A lista do catálogo, como este protocolo a devolve. */
+interface IWireModelsList {
+  data?: unknown[];
+}
 
 interface IWireToolCall {
   id?: string;
@@ -267,6 +284,19 @@ function resolveEndpoint({ baseUrl, path }: { baseUrl: string | undefined; path:
 }
 
 export const openaiCompatibleAdapter: IProviderAdapter = {
+  /**
+   * O catálogo que a credencial enxerga.
+   *
+   * ⚠️ SEM PAGINAÇÃO: este protocolo devolve a lista inteira em `data`. O teto
+   * de bytes da armadura é o que segura uma lista absurda.
+   */
+  async listModels(req: ICatalogRequest): Promise<IModelInfo[]> {
+    const url = catalogUrl(resolveEndpoint({ baseUrl: req.baseUrl, path: '' }), MODELS_PATH);
+    const body = await fetchCatalog(url, buildHeaders(req.apiKey)) as IWireModelsList;
+
+    return toModelInfo(body.data ?? [], (row) => ({ id: row.id, displayName: row.name }));
+  },
+
   async chat(req: IChatRequest): Promise<NResponse> {
     const response = await fetch(resolveEndpoint({ baseUrl: req.baseUrl, path: CHAT_COMPLETIONS_PATH }), {
       method: 'POST',

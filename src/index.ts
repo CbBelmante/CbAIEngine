@@ -4,6 +4,7 @@
 
 // ── Core ──────────────────────────────────────────────────────────────────
 export * from './core/index';
+export * from './providers/index';
 
 // ── Adapter ───────────────────────────────────────────────────────────────
 export * from './dbAdapter/index';

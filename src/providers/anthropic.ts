@@ -8,7 +8,9 @@
  */
 
 import type {
+  ICatalogRequest,
   IChatRequest,
+  IModelInfo,
   IProviderAdapter,
   NMessage,
   NMessagePart,
@@ -17,6 +19,7 @@ import type {
   NToolDef,
   NUsage,
 } from '../core/types';
+import { CATALOG_MAX_PAGES, catalogUrl, fetchCatalog, toModelInfo } from './catalog';
 import { ProviderHttpError, ProviderParseError } from './errors';
 import { ConfigError } from './registry';
 
@@ -35,6 +38,9 @@ const PROVIDER_LABEL = 'anthropic';
  * outra porta, e a ausência é recusa — a mesma do adapter irmão.
  */
 const MESSAGES_PATH = '/v1/messages';
+
+/** O catálogo desta API. Paginado por cursor, como `/v1/messages` não é. */
+const MODELS_PATH = '/v1/models';
 export const API_VERSION = '2023-06-01';
 
 /**
@@ -52,6 +58,13 @@ export const PASSTHROUGH_PARAMS = [
 ] as const satisfies readonly string[];
 
 // ============== WIRE TYPES ==============
+
+/** Uma página do catálogo, como esta API a devolve. */
+interface IWireModelsPage {
+  data?: unknown[];
+  has_more?: boolean;
+  last_id?: string;
+}
 
 interface IWireBlock {
   type?: string;
@@ -244,17 +257,54 @@ function toNeutralResponse(data: IWireResponse): NResponse {
  * sabe em que casa está falando. Adivinhar o destino manda a credencial
  * cadastrada para um host que ninguém escolheu.
  */
-function resolveEndpoint(baseUrl: string | undefined): string {
+/** O endereço declarado, ou recusa: o adapter é só protocolo, não adivinha casa. */
+function requireBaseUrl(baseUrl: string | undefined): string {
   if (!baseUrl) {
     throw new ConfigError(
       `Provider "${PROVIDER_LABEL}" requires a baseUrl. `
       + 'Set it in the system — the adapter is protocol-only.',
     );
   }
-  return `${baseUrl.replace(/\/+$/, '')}${MESSAGES_PATH}`;
+
+  return baseUrl;
+}
+
+function resolveEndpoint(baseUrl: string | undefined): string {
+  return `${requireBaseUrl(baseUrl).replace(/\/+$/, '')}${MESSAGES_PATH}`;
 }
 
 export const anthropicAdapter: IProviderAdapter = {
+  /**
+   * O catálogo que a chave enxerga.
+   *
+   * ⚠️ PAGINADO POR CURSOR (`after_id`/`has_more`), e com teto de páginas: sem
+   * o teto, um `has_more` que nunca fecha vira laço infinito carregando a
+   * credencial de alguém.
+   */
+  async listModels(req: ICatalogRequest): Promise<IModelInfo[]> {
+    const base = requireBaseUrl(req.baseUrl);
+    const models: IModelInfo[] = [];
+    let after: string | null = null;
+
+    for (let page = 0; page < CATALOG_MAX_PAGES; page += 1) {
+      const url = `${catalogUrl(base, MODELS_PATH)}?limit=100${after === null ? '' : `&after_id=${after}`}`;
+      const body = await fetchCatalog(url, buildHeaders(req.apiKey)) as IWireModelsPage;
+
+      models.push(...toModelInfo(body.data ?? [], (row) => ({
+        id: row.id,
+        displayName: row.display_name,
+      })));
+
+      if (body.has_more !== true || typeof body.last_id !== 'string') {
+        break;
+      }
+
+      after = body.last_id;
+    }
+
+    return models;
+  },
+
   async chat(req: IChatRequest): Promise<NResponse> {
     const response = await fetch(resolveEndpoint(req.baseUrl), {
       method: 'POST',

@@ -65,7 +65,7 @@ concretas por backend, toda diferença absorvida dentro do adapter.
 ## O que FALTA (próximas sessões)
 
 > ⚠️ **ESTA SEÇÃO ESTÁ DESATUALIZADA ABAIXO DA PRIORIDADE 1.** O que a sessão
-> seguinte entregou está no bloco «Entregue depois», logo acima dela.
+> seguinte entregou está no bloco "Entregue depois", logo acima dela.
 
 ### ✅ Entregue depois
 

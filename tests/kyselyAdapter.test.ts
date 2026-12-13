@@ -94,7 +94,7 @@ if (URL === undefined) {
   });
 
   /* ⚠️ `db.destroy()` JÁ FECHA O POOL que o dialeto recebeu: chamar `end()`
-     depois estoura com «Called end on pool more than once», e o arquivo falha
+     depois estoura com "Called end on pool more than once", e o arquivo falha
      no fim mesmo com todos os casos verdes. */
   afterAll(async () => {
     const { db, sql } = await ready;

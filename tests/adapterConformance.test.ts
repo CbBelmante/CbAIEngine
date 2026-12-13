@@ -12,7 +12,7 @@
  * `default`: inverter a ordem faz um tenant herdar a config de outro, ou o
  * global sobrepor o override que alguém cadastrou de propósito.
  *
- * O segundo: preço ausente virando zero. «Sem preço cadastrado» e «de graça»
+ * O segundo: preço ausente virando zero. "Sem preço cadastrado" e "de graça"
  * são coisas diferentes, e confundi-las é como uma conta grande passa
  * despercebida.
  *
@@ -167,7 +167,7 @@ export function runAdapterConformance(target: IAdapterUnderTest): void {
     /**
      * ⛔ DESLIGADO NÃO É INEXISTENTE. `listProviders` traz os em uso;
      * `listAllProviders` traz todos, e é essa diferença que deixa o catálogo
-     * dizer «alguém desligou» em vez de «nunca existiu».
+     * dizer "alguém desligou" em vez de "nunca existiu".
      */
     it('a lista em uso esconde o desligado, e a lista de todos o mostra', async () => {
       await seed({ providers: [ANTHROPIC, OFF] });
@@ -247,7 +247,7 @@ export function runAdapterConformance(target: IAdapterUnderTest): void {
 
     // ===== QUOTA =====
 
-    /** ⚠️ SEM TETO não é «sem resposta»: o consumo existe, e o limite é que não. */
+    /** ⚠️ SEM TETO não é "sem resposta": o consumo existe, e o limite é que não. */
     it('sem limite cadastrado, o consumo volta sem teto', async () => {
       const status = await adapter.getConsumptionStatus(TENANT);
 

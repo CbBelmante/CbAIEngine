@@ -96,7 +96,56 @@ export interface IEmbedResponse {
 export interface IProviderAdapter {
   chat(req: IChatRequest): Promise<NResponse>;
   embed?(req: IEmbedRequest): Promise<IEmbedResponse>;
+  /**
+   * O catálogo que esta credencial enxerga.
+   *
+   * ⛔ É A PORTA DO "A CHAVE FUNCIONA?", e ela existe porque a resposta não
+   * pode custar token: um `chat` de teste gasta, e confunde duas perguntas —
+   * chave inválida e modelo inexistente devolvem o mesmo erro. Listar separa as
+   * duas, e de graça.
+   *
+   * ⚠️ OPCIONAL: nem todo endereço por protocolo publica catálogo. Quem chama
+   * trata a ausência explicitamente — `checkCredential` cai para um `chat`
+   * mínimo, e a tela diz qual dos dois respondeu.
+   */
+  listModels?(req: ICatalogRequest): Promise<IModelInfo[]>;
 }
+
+/** O que listar o catálogo precisa: a credencial, e para onde perguntar. */
+export interface ICatalogRequest {
+  apiKey: string;
+  baseUrl?: string;
+}
+
+/**
+ * Um modelo, como a tela o mostra.
+ *
+ * ⛔ MAPEADO, NUNCA O CORPO DO PROVEDOR: repassar o JSON cru faria a tela
+ * depender do formato de cada fornecedor, e um campo renomeado lá quebraria
+ * aqui sem aviso.
+ */
+export interface IModelInfo {
+  id: string;
+  displayName: string;
+}
+
+/**
+ * Por que uma chamada de provedor falhou.
+ *
+ * ⛔ DUAS RAZÕES, E ELAS DECIDEM COISAS DIFERENTES: `invalid` é a chave — quem
+ * administra tem de trocá-la; `unreachable` é o provedor ou a rede — esperar e
+ * tentar de novo. Uma razão só faria a tela dizer "falhou" e deixar a pessoa
+ * trocando chave boa.
+ */
+export interface IProviderFailure {
+  reason: 'invalid' | 'unreachable';
+  httpStatus?: number;
+}
+
+/** O veredito sobre uma credencial: o catálogo que ela vê, ou por que não vê. */
+export type TCredentialCheck =
+  | { ok: true; models: IModelInfo[]; probedBy: 'catalog' | 'chat' }
+  | ({ ok: false } & IProviderFailure);
 
 export interface IProvider {
   id: string;

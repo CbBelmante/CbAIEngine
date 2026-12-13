@@ -48,3 +48,16 @@ export function registerBuiltInProviders(): void {
 }
 
 export { anthropicAdapter, openaiCompatibleAdapter };
+
+/*
+ * O veredito sobre uma credencial sai daqui porque é operação de PROVEDOR, e
+ * não do motor: quem a chama precisa do adapter, e quem tem o adapter é este
+ * módulo.
+ */
+export {
+  CATALOG_MAX_BYTES,
+  CATALOG_MAX_PAGES,
+  CATALOG_TIMEOUT_MS,
+  checkCredential,
+  ProviderCatalogError,
+} from './catalog';

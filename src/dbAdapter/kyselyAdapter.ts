@@ -178,7 +178,7 @@ export function createKyselyAdapter(
 
     /**
      * ⚠️ TODOS, inclusive os desligados: é com esta lista que o catálogo
-     * distingue «provedor que alguém desligou» de «provedor que nunca existiu»
+     * distingue "provedor que alguém desligou" de "provedor que nunca existiu"
      * — duas falhas com consertos diferentes.
      */
     async listAllProviders(): Promise<IAiProvider[]> {
@@ -260,7 +260,7 @@ export function createKyselyAdapter(
     },
 
     // ── Pricing ───────────────────────────────────────────────────────────
-    /** ⛔ SEM PREÇO CADASTRADO devolve NULO, e jamais zero: zero diria «de graça». */
+    /** ⛔ SEM PREÇO CADASTRADO devolve NULO, e jamais zero: zero diria "de graça". */
     async getModelPricing(provider: string, model: string): Promise<IAiModelPricing | null> {
       const found = await db
         .selectFrom('ai_model_pricing')
@@ -313,7 +313,7 @@ export function createKyselyAdapter(
     // ── Knowledge / RAG ───────────────────────────────────────────────────
     /**
      * ⛔ É A ÚNICA PARTE QUE NÃO É AGNÓSTICA, e por isso ela RECUSA em vez de
-     * devolver lista vazia. Vazio seria indistinguível de «não há nada parecido»
+     * devolver lista vazia. Vazio seria indistinguível de "não há nada parecido"
      * — e a resposta do agente sairia sem o conhecimento, sem ninguém notar.
      */
     async searchKnowledge(params: IAiKnowledgeSearchParams): Promise<IAiKnowledgeHit[]> {
