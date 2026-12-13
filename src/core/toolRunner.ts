@@ -9,6 +9,7 @@
 
 import type { IAgentConfig, IToolContext, IToolDef, IToolOutput, NToolCall, NToolDef } from './types';
 import { emitHook } from './hooks';
+import { TOOL_NOT_ALLOWED_FALLBACK } from './tools';
 import { buildOutputToolDef } from './structuredOutput';
 
 // ============== CONSTANTS ==============
@@ -17,7 +18,6 @@ import { buildOutputToolDef } from './structuredOutput';
 export const TOOL_RESULT_MAX_CHARS = 8000;
 export const UNKNOWN_TOOL_MESSAGE_PREFIX = 'Unknown tool:';
 export const TOOL_ERROR_MESSAGE_PREFIX = 'Tool execution failed:';
-export const TOOL_NOT_ALLOWED_FALLBACK = 'This tool is not available in the current context.';
 
 // ============== TYPES ==============
 

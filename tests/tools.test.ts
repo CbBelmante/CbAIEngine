@@ -19,6 +19,7 @@ import {
   filterToolsByCategory,
   filterToolsByScope,
   resolveToolRefusal,
+  TOOL_NOT_ALLOWED_FALLBACK,
 } from '../src/index';
 
 import type { IToolContext, IToolDef } from '../src/index';
@@ -149,14 +150,32 @@ describe('a recusa se explica antes de gastar uma volta', () => {
   });
 
   /**
-   * ⚠️ NEGADA SEM FRASE DEVOLVE `undefined`, e quem chama decide o que dizer: o
-   * `toolRunner` tem o texto de último recurso dele, e inventar um aqui daria
-   * duas frases para a mesma recusa.
+   * ⛔ O CASO QUE EXIGE A DISTINÇÃO, e o defeito que ele consertou. Isto
+   * devolvia `undefined` — o MESMO valor de "permitida" —, então quem
+   * escrevesse `if (recusa) mostrarIndisponivel(recusa)` tratava a tool NEGADA
+   * como disponível. Silenciosamente, porque ausência de texto não é ausência
+   * de recusa, e o nome da função diz que ela resolve a recusa.
    */
-  it('negada sem frase não inventa texto', () => {
+  it('negada sem frase volta como texto, nunca como nulo', () => {
     const tool = toolOf({ allowedWhen: () => false });
 
-    expect(resolveToolRefusal({ tool, context: CONTEXT })).toBeUndefined();
+    expect(resolveToolRefusal({ tool, context: CONTEXT })).toBe(TOOL_NOT_ALLOWED_FALLBACK);
+  });
+
+  /** ⛔ E A CONSEQUÊNCIA DISSO: nulo passa a significar permitida, e só. */
+  it('nulo distingue permitida de negada, em todos os casos', () => {
+    const casos: ReadonlyArray<readonly [IToolDef, boolean]> = [
+      [toolOf(), true],
+      [toolOf({ allowedWhen: () => true }), true],
+      [toolOf({ allowedWhen: () => false }), false],
+      [toolOf({ allowedWhen: () => false, onNotAllowed: 'não' }), false],
+    ];
+
+    for (const [tool, permitida] of casos) {
+      const recusa = resolveToolRefusal({ tool, context: CONTEXT });
+
+      expect(recusa === undefined).toBe(permitida);
+    }
   });
 });
 

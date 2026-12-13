@@ -21,6 +21,15 @@ import type { IToolContext, IToolDef } from './types';
 
 export const DUPLICATE_TOOL_MESSAGE_PREFIX = 'Tool already registered:';
 
+/**
+ * O que se diz quando a tool está negada e não trouxe frase própria.
+ *
+ * ⛔ MORA AQUI, E NÃO NO `toolRunner`, porque o assunto é DISPONIBILIDADE, e
+ * quem responde sobre ela é este arquivo. O runner a importa — duas cópias do
+ * texto dariam duas frases para a mesma recusa, e uma delas envelheceria.
+ */
+export const TOOL_NOT_ALLOWED_FALLBACK = 'This tool is not available in the current context.';
+
 // ============== ERROR ==============
 
 /**
@@ -107,12 +116,18 @@ export function filterToolsByScope(
  *
  * `toolRunner.ts` já faz isto no caminho de execução; aqui a mesma pergunta é
  * respondida ANTES, para quem precisa explicar a indisponibilidade sem gastar
- * uma volta do modelo. `undefined` significa permitida.
+ * uma volta do modelo.
+ *
+ * ⛔ `undefined` SIGNIFICA PERMITIDA, E SÓ ISSO. Devolver nulo também para a
+ * tool negada que não trouxe frase daria UM valor para DUAS perguntas, e quem
+ * chamasse `if (recusa)` trataria a negada como disponível — silenciosamente,
+ * porque ausência de texto não é ausência de recusa. Daí o texto de último
+ * recurso: negada sempre volta como string.
  */
 export function resolveToolRefusal(
   { tool, context }: { tool: IToolDef; context: IToolContext },
 ): string | undefined {
   if (!tool.allowedWhen || tool.allowedWhen(context)) { return undefined; }
   if (typeof tool.onNotAllowed === 'function') { return tool.onNotAllowed(context); }
-  return tool.onNotAllowed;
+  return tool.onNotAllowed ?? TOOL_NOT_ALLOWED_FALLBACK;
 }
