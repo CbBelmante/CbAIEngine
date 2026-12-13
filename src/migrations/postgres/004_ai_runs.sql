@@ -30,7 +30,7 @@ create index if not exists idx_ai_agent_runs_cron on engine.ai_agent_runs (cron_
 
 -- =============================================================================
 -- TABELA: ai_invocations
--- ⚠️ `cost_usd` NULO É «SEM PREÇO CADASTRADO», e nunca zero: zero diria que a
+-- ⚠️ `cost_usd` NULO É "SEM PREÇO CADASTRADO", e nunca zero: zero diria que a
 -- chamada foi de graça, e é assim que uma conta grande passa despercebida.
 -- =============================================================================
 
@@ -40,9 +40,9 @@ create table if not exists engine.ai_invocations (
   provider           text not null,
   model              text not null,
   prompt_tokens      integer,
-  -- ⚠️ NULO E ZERO SÃO COISAS DIFERENTES: nulo é «o provedor não informa» —
-  -- não cacheia este modelo, ou o recurso não está na conta; zero é «informa e
-  -- não houve aproveitamento». Colapsar os dois faria o painel afirmar que
+  -- ⚠️ NULO E ZERO SÃO COISAS DIFERENTES: nulo é "o provedor não informa" —
+  -- não cacheia este modelo, ou o recurso não está na conta; zero é "informa e
+  -- não houve aproveitamento". Colapsar os dois faria o painel afirmar que
   -- nada cacheou quando na verdade ninguém mediu.
   cached_prompt_tokens  integer,
   completion_tokens  integer,

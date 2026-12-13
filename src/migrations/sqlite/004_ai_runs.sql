@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS ai_invocations (
   provider          TEXT NOT NULL,
   model             TEXT NOT NULL,
   prompt_tokens     INTEGER,
-  -- ⚠️ NULO É «o provedor não informa»; zero é «informa e não aproveitou».
+  -- ⚠️ NULO É "o provedor não informa"; zero é "informa e não aproveitou".
   -- Colapsar os dois faz o painel dizer que nada cacheou onde ninguém mediu.
   cached_prompt_tokens INTEGER,
   completion_tokens INTEGER,

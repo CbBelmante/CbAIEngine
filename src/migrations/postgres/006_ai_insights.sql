@@ -2,7 +2,7 @@
 -- Migration 006 — Insights propostos pelo agente, revisados por gente
 -- =============================================================================
 --- O agente PROPÕE; quem aprova ou descarta é pessoa, e o par revisor+data é
---- cobrado pelo banco. Sem isso, «aprovado» existiria sem ninguém por trás.
+--- cobrado pelo banco. Sem isso, "aprovado" existiria sem ninguém por trás.
 --- Depende de: 004_ai_runs.sql
 -- =============================================================================
 

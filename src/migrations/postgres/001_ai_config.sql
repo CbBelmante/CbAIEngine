@@ -18,7 +18,7 @@ create table if not exists engine.ai_providers (
   name        text not null,
   base_url    text,
   protocol    text not null check (protocol in ('anthropic', 'openai-compatible')),
-  -- `enabled` é «em uso?» e `active` é «existe?»: eixos ortogonais, e juntar os
+  -- `enabled` é "em uso?" e `active` é "existe?": eixos ortogonais, e juntar os
   -- dois faria desligar um provedor virar apagá-lo.
   enabled     boolean not null default true,
 
@@ -50,7 +50,7 @@ create table if not exists engine.ai_providers (
   deleted_at  timestamptz,
   deleted_by  uuid,
   -- ⛔ PROVEDOR LIGADO SEM ENDEREÇO não tem para onde ligar, e o adapter
-  -- recusaria com «Unknown provider» — erro que não diz o que falta.
+  -- recusaria com "Unknown provider" — erro que não diz o que falta.
   constraint ai_providers_enabled_needs_url check (base_url is not null or not enabled),
   constraint ai_providers_retry_attempts_check check (retry_max_attempts between 0 and 10),
   -- Espera negativa não existe, e zero desliga a espera daquele eixo. O teto de
@@ -110,7 +110,7 @@ create trigger ai_config_touch
 -- Preço por (provider, model). É a fonte do custo de cada invocação.
 --
 -- ⚠️ NASCE VAZIA, e isso é regra: sem preço cadastrado o custo é NULO, nunca
--- zero. A tela é obrigada a dizer «sem preço» em vez de «US$ 0,00».
+-- zero. A tela é obrigada a dizer "sem preço" em vez de "US$ 0,00".
 -- =============================================================================
 
 create table if not exists engine.ai_model_pricing (

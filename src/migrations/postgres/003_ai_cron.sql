@@ -2,7 +2,7 @@
 -- Migration 003 — Tarefas agendadas do motor
 -- =============================================================================
 --- O que roda sozinho, com qual agente e com que carga. `last_run_at` é o que
---- separa «nunca rodou» de «rodou e falhou» — e os dois precisam de resposta
+--- separa "nunca rodou" de "rodou e falhou" — e os dois precisam de resposta
 --- diferente de quem opera.
 --- Depende de: 001_ai_config.sql
 -- =============================================================================
